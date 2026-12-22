@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: python -m pip install ".[live]" "ruff>=0.17,<0.18"
+      - run: ruff check .
+      - run: python -m unittest discover -s tests
+
+  mp3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libportaudio2 && python -m pip install ".[live]"
+      - run: |
+          ffmpeg -v error -f lavfi -i "sine=frequency=220:duration=2" talk.mp3
+          gobvoice file talk.mp3 -v ogre
+          ffprobe -v error -show_entries stream=codec_name,channels,duration talk.ogre.wav
+          # There is no sound card here, so any clear answer is right
+          gobvoice devices > out.txt 2>&1 || test $? = 2
+          cat out.txt; ! grep Traceback out.txt

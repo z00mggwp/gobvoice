@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gobvoice"
+version = "0.1.0"
+description = "Goblin, robot, radio and more: funny voices for videos and calls, for files and live"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+live = ["sounddevice>=0.4.6"]
+
+[project.scripts]
+gobvoice = "gobvoice.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/z00mggwp/gobvoice"
+
+[tool.setuptools]
+packages = ["gobvoice"]
+
+[tool.ruff]
+line-length = 180
